@@ -104,3 +104,29 @@ test score (see README).
    is not enough.
 3. *What does `mean_px_all` vs `mean_px_open` mean?* Mean error over all frames vs only frames where the eye is
    open; the official training code averages all frames, and the Kaggle rule for blinks is not documented.
+
+## Part 4 — The SNN trained and evaluated (v0.2.0)
+
+**What we trained.** A 0.68 M-parameter conv LIF network (3 strided convs → LIF → dense LIF → leaky readout), 5 count
+bins (2 ms) per 10 ms label step, 30-step sequences, membrane state carried through the sequence, Adam + gradient
+clipping, 20 epochs (~17 min on a GTX 1650). The checkpoint with the best *validation* error is evaluated once on
+the held-out subjects.
+
+**Result (single seed 0).** Held-out mean error 8.73 px vs 7.97 px for the CNN-GRU; on the validation subjects 12.68 vs
+11.50 px. So the SNN is about 0.7–1.2 px worse here. Published SNNs on 3ET+ reach ~3.7 px and top ANNs 1.1–2 px, so both
+our models are far from the state of the art: ours are small, trained on 29 recordings without augmentation, with a
+participant-level hold-out and 10 ms bins.
+
+**Where it is worse.** Mostly on blinks (the SNN's error on blink frames is ~11 px vs ~8.5 px). The error on
+moving-pupil frames is close to the ANN's.
+
+**Why training is noisy.** Validation error jumps by 2–3 px between epochs, and training loss keeps dropping while
+validation does not improve: with only 8 training subjects both models overfit to the people they see. Picking the
+best epoch on validation is itself a mild selection effect — it is why final numbers use the *held-out* subjects.
+
+### Interview questions
+1. *Your SNN is worse than the ANN; is that surprising?* No. SNNs trade some accuracy for sparsity; the interesting
+   quantity is accuracy lost per unit of compute saved (next milestone).
+2. *Why report results on held-out subjects instead of the best validation score?* The best epoch is chosen using the
+   validation score, so that score is optimistically biased.
+3. *What limits both models here?* Few subjects (overfitting), no augmentation, and large between-subject variance.
