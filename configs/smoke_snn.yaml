@@ -1,0 +1,7 @@
+# Tiny run on the synthetic dataset (data/synthetic) to check the whole pipeline end to end
+name: smoke_snn
+data_dir: data/synthetic
+cache_dir: cache/synthetic
+split: {n_val_subjects: 1, n_test_subjects: 2, seed: 0}
+model: {type: snn, n_bins: 4, width_mult: 0.5, recurrent: false}
+train: {epochs: 6, batch_size: 8, lr: 0.002, seq_len: 30, stride: 15, num_workers: 2, grad_clip: 1.0}

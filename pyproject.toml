@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "snn-event-eye-tracker"
+version = "0.0.1"
+description = "Spiking neural network pupil tracking from event-camera data (3ET+) versus an ANN baseline, on accuracy and efficiency."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+authors = [{ name = "Ramandeep Dewan" }]
+dependencies = ["numpy", "scipy", "pandas", "matplotlib", "h5py", "pyyaml", "pillow", "torch", "snntorch"]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff", "pre-commit"]
+kaggle = ["kaggle"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]
+ignore = ["E501"]  # long docstring lines are fine; ruff format handles code
