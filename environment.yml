@@ -21,4 +21,6 @@ dependencies:
       - torch
       - snntorch
       - kaggle
+      - six
+      - python-slugify
       - -e .

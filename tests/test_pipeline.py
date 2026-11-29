@@ -80,3 +80,12 @@ def test_config_overrides():
     }
     assert cfg["train"]["epochs"] == 20  # untouched default
     assert torch.__version__
+
+
+def test_test_split_labels_are_never_read(tmp_path):
+    """Even if a test folder ships a label.txt, the cache must contain zeros, not its values."""
+    from snn_eye_tracker.synthetic import write_recording
+
+    write_recording(tmp_path / "raw", "test", "1_1", seconds=3.0, seed=2, labelled=True)
+    rec = Recording.load(cache_recording(tmp_path / "raw", "test", "1_1", tmp_path / "c"), "1_1")
+    assert rec.n_steps == 300 and not rec.labels.any()
