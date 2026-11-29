@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+data/
+cache/
+runs/
+*.pt
+*.pth
+results/runs/smoke_*/
+results/eval_smoke_*
+results/efficiency_smoke_*
+figures/_smoke/
