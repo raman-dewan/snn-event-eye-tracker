@@ -194,6 +194,7 @@ docs/LEARNING.md      plain-language explanations and interview questions
 * **Energy is an estimate** from published per-operation figures; memory traffic and real neuromorphic hardware are not modelled. SOPs assume event-driven execution; the CPU
   latency measured here is for dense PyTorch and does not reflect that.
 * **Per-task breakdown not possible** (no task labels); the speed-based proxy is approximate. Blink frames are scored (official training log) and drive part of the SNN gap.
+* **SNN training can stall** at a constant prediction for an unlucky random init (~1 in 10 seeds for a tiny 0.5x-width network in a unit test; none of the 7 full-size runs here stalled), so a failed run should be retried with another seed.
 * No ANN-to-SNN conversion, no NIR export (stretch goal not attempted), no data augmentation, no tuning of the SNN beyond the ablations above.
 * Windows are anchored on the recording's global 10 ms grid; the official code anchors sub-windows on the first event of each slice (a sub-10 ms shift).
 

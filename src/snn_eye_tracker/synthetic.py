@@ -135,3 +135,18 @@ def make_dataset(
             write_recording(root, "train", name, seconds, seed=seed * 1000 + s * 10 + r)
             names.append(name)
     return names
+
+
+def write_trajectory_recording(
+    root: Path, split: str, name: str, pos: np.ndarray, seed: int = 0
+) -> None:
+    """Write a recording for an explicit pupil trajectory (``(n, 2)`` sensor pixels, no blinks)."""
+    rng = np.random.default_rng(seed)
+    ev = render_events(pos, np.zeros(len(pos)), rng)
+    d = Path(root) / split / name
+    d.mkdir(parents=True, exist_ok=True)
+    with h5py.File(d / f"{name}.h5", "w") as f:
+        f.create_dataset("events", data=ev)
+    with open(d / "label.txt", "w") as f:
+        for x, y in pos:
+            f.write(f"({x}, {y}, 0)\n")
