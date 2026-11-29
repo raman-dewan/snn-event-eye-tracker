@@ -72,3 +72,35 @@ published by Horowitz (ISSCC 2014) for 45 nm CMOS and say nothing about real neu
    the first layer's inputs (event counts) may not be binary.
 3. *Why keep neuron state across label steps?* A pupil that stops moving emits few events; the state is the network's
    memory of where it is.
+
+## Part 3 — Real data and the reproduced ANN baseline (v0.1.0)
+
+**Checking the data before trusting it.** We did not assume file formats: the loader was written from the challenge
+code, and `scripts/inspect_data.py` verifies the facts on the real files — timestamps sorted from 0 µs, coordinates
+inside 640×480, one label per 10 ms (labels ≈ duration × 100 within ±4 steps), blink fraction 0–46 % per
+recording, event rates from 33 k to 2.6 M events/s (a 80× spread that any model must cope with).
+Our voxel grid was also compared with the official `custom_to_voxel_grid_numpy` on 77 real 10 ms windows: maximum
+difference 3.8e-6 (float rounding).
+
+**Participant-level hold-out.** 13 subjects → 8 train, 2 validation (subjects 5, 6), 3 held-out (3, 8, 11),
+chosen with a fixed seed. Validation picks the epoch; the held-out subjects are only scored afterwards.
+Note the *official* test recordings come from the same subjects as the training recordings, so our hold-out is
+stricter than the leaderboard — and our train set is smaller (29 of 40 recordings).
+
+**Why error varies so much.** Per recording the baseline's mean error ranges from 5.7 px to 18.7 px, depending on the
+person (eyelids, lighting, event rate, blinks). A mean over 3 held-out subjects is therefore a noisy estimate, which is
+why we quote seeds, per-subject numbers and bootstrap intervals over recordings.
+
+**Is the baseline "reproduced"?** The official CNN-GRU reports 7.91 px on the Kaggle test set. Ours gets 7.97 px on our
+held-out subjects (seed 0) and 8.50 ± 0.47 over three seeds. That is the same ballpark, but it is *not* a like-for-like
+reproduction: different subjects, less training data, and our own implementation. A true check needs the official
+test score (see README).
+
+### Interview questions
+1. *Why did you compare your voxel grid with the official one?* A silent preprocessing difference would invalidate
+   every later comparison with published numbers; matching real windows to float precision removes that doubt.
+2. *Why is the mean error different on validation (11.5 px) and held-out (8.0 px) subjects?* Subjects differ a lot
+   (blink rate, event rate, eye appearance); with so few subjects, split-to-split variation is large, so one number
+   is not enough.
+3. *What does `mean_px_all` vs `mean_px_open` mean?* Mean error over all frames vs only frames where the eye is
+   open; the official training code averages all frames, and the Kaggle rule for blinks is not documented.
