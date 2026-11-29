@@ -38,19 +38,13 @@ def have_credentials() -> bool:
 
 
 def arrange(src: Path, dest: Path) -> None:
-    """Place every recording folder (containing <name>.h5) under dest/train or dest/test."""
-    for h5 in src.rglob("*.h5"):
-        rec = h5.parent
-        split = (
-            "test"
-            if "test" in [p.name.lower() for p in rec.parents]
-            or "test" in str(rec).lower().split(os.sep)[-3:]
-            else "train"
-        )
-        target = dest / split / rec.name
-        if not target.exists():
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(rec), str(target))
+    """Move ``<...>/event_data/{train,test}/<recording>/`` (the Kaggle layout) to ``dest/{train,test}``."""
+    event_data = next(p for p in src.rglob("event_data") if p.is_dir())
+    for split in ("train", "test"):
+        shutil.move(str(event_data / split), str(dest / split))
+    sample = next(src.rglob("sample_submission.csv"), None)
+    if sample is not None:
+        shutil.copy(sample, dest / "sample_submission.csv")
 
 
 def main() -> int:
@@ -69,10 +63,11 @@ def main() -> int:
         with zipfile.ZipFile(z) as zf:
             zf.extractall(raw / "unzipped")
         z.unlink()
+    DEST.mkdir(parents=True, exist_ok=True)
     arrange(raw / "unzipped", DEST)
     shutil.rmtree(raw, ignore_errors=True)
     n = {s: len(list((DEST / s).glob("*"))) for s in ("train", "test") if (DEST / s).exists()}
-    print(f"Recordings per split: {n}. Verify against dataset/*_files.txt of the challenge repo.")
+    print(f"Recordings per split: {n}. Expected: 40 train, 11 test.")
     return 0
 
 

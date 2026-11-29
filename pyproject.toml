@@ -14,7 +14,7 @@ dependencies = ["numpy", "scipy", "pandas", "matplotlib", "h5py", "pyyaml", "pil
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff", "pre-commit"]
-kaggle = ["kaggle"]
+kaggle = ["kaggle", "six", "python-slugify"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
