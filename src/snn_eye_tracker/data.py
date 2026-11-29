@@ -48,41 +48,55 @@ def read_labels(path: Path) -> np.ndarray:
     return np.asarray(rows, dtype=np.float32)
 
 
+CHUNK = 4_000_000  # events per chunk when converting (keeps RAM use small)
+
+
 def cache_recording(data_dir: Path, split: str, name: str, cache_dir: Path) -> Path:
-    """Convert one recording to memory-mappable arrays (idempotent). Returns its cache folder."""
+    """Convert one recording to memory-mappable arrays in chunks (idempotent).
+
+    Labels of the ``test`` split are **never read**: the unlabelled-test protocol of the challenge
+    must not be circumvented, so for ``test`` only the number of label lines is used (zero labels).
+    Returns the cache folder.
+    """
     out = Path(cache_dir) / split / name
     if (out / "meta.json").exists():
         return out
     src = Path(data_dir) / split / name
-    with h5py.File(src / f"{name}.h5", "r") as f:
-        ev = f["events"][:]
-    t = ev["t"].astype(np.int64)
-    if not np.all(np.diff(t) >= 0):
-        order = np.argsort(t, kind="stable")
-        ev = ev[order]
-        t = t[order]
-    t0 = int(t[0])
-    x, y = downsample_xy(ev["x"].astype(np.int64), ev["y"].astype(np.int64), FACTOR)
-    pix = (y * WIDTH + x).astype(np.uint16)
-    p = (ev["p"] > 0).astype(np.uint8)
-    lab_name = "label.txt" if (src / "label.txt").exists() else "label_zeros.txt"
-    labels = read_labels(src / lab_name)
-    labels[:, 0] /= FACTOR * WIDTH
-    labels[:, 1] /= FACTOR * HEIGHT  # now normalised to [0, 1]
     out.mkdir(parents=True, exist_ok=True)
-    np.save(out / "t.npy", (t - t0).astype(np.uint32))
-    np.save(out / "pix.npy", pix)
-    np.save(out / "p.npy", p)
+    with h5py.File(src / f"{name}.h5", "r") as f:
+        ds = f["events"]
+        n = ds.shape[0]
+        t_out = np.lib.format.open_memmap(out / "t.npy", "w+", np.uint32, (n,))
+        pix_out = np.lib.format.open_memmap(out / "pix.npy", "w+", np.uint16, (n,))
+        p_out = np.lib.format.open_memmap(out / "p.npy", "w+", np.uint8, (n,))
+        t0, prev = None, -1
+        for a in range(0, n, CHUNK):
+            ev = ds[a : a + CHUNK]
+            t = ev["t"].astype(np.int64)
+            if t0 is None:
+                t0 = int(t[0])
+            if t[0] < prev or not np.all(np.diff(t) >= 0):
+                raise ValueError(f"{name}: events are not sorted by time")
+            prev = int(t[-1])
+            x, y = downsample_xy(ev["x"].astype(np.int64), ev["y"].astype(np.int64), FACTOR)
+            t_out[a : a + len(ev)] = (t - t0).astype(np.uint32)
+            pix_out[a : a + len(ev)] = (y * WIDTH + x).astype(np.uint16)
+            p_out[a : a + len(ev)] = (ev["p"] > 0).astype(np.uint8)
+        for m in (t_out, pix_out, p_out):
+            m.flush()
+    lab_file = src / (
+        "label_zeros.txt" if split == "test" and (src / "label_zeros.txt").exists() else "label.txt"
+    )
+    if split == "test":
+        n_labels = sum(1 for line in lab_file.read_text().splitlines() if line.strip())
+        labels = np.zeros((n_labels, 3), np.float32)
+    else:
+        labels = read_labels(lab_file)
+        labels[:, 0] /= FACTOR * WIDTH
+        labels[:, 1] /= FACTOR * HEIGHT  # normalised to [0, 1]
     np.save(out / "labels.npy", labels)
     (out / "meta.json").write_text(
-        json.dumps(
-            {
-                "n_events": len(t),
-                "t0": t0,
-                "n_labels": len(labels),
-                "labelled": lab_name == "label.txt",
-            }
-        )
+        json.dumps({"n_events": n, "t0": t0, "n_labels": len(labels), "labelled": split != "test"})
     )
     return out
 
