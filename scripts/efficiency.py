@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--checkpoint", required=True)
-    ap.add_argument("--split", default="val", choices=["val", "heldout"])
+    ap.add_argument("--split", default="heldout", choices=["val", "heldout"])
     args = ap.parse_args()
     model, cfg = load_checkpoint(Path(args.checkpoint), torch.device("cpu"))
     rep, n_bins = representation(cfg["model"])
