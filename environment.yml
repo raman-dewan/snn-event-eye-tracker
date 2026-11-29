@@ -1,0 +1,24 @@
+name: snn-eye-tracker
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy
+  - scipy
+  - pandas
+  - matplotlib
+  - h5py
+  - pyyaml
+  - pillow
+  - pytest
+  - ruff
+  - pre-commit
+  - pip
+  - pip:
+      # CUDA 12.4 wheels run on any driver >= 550 (yours is 595); no system CUDA toolkit needed.
+      # For a CPU-only machine use: --extra-index-url https://download.pytorch.org/whl/cpu
+      - --extra-index-url https://download.pytorch.org/whl/cu124
+      - torch
+      - snntorch
+      - kaggle
+      - -e .

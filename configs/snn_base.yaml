@@ -1,0 +1,6 @@
+# Spiking tracker: conv LIF network, 5 count bins (2 ms each) per 10 ms label step
+name: snn_base
+data_dir: data/3et_plus
+cache_dir: cache/3et_plus
+model: {type: snn, n_bins: 5, width_mult: 1.0, beta: 0.9, recurrent: false}
+train: {epochs: 20, batch_size: 16, lr: 0.002, seq_len: 30, stride: 15, grad_clip: 1.0}
