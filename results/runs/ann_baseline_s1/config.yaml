@@ -1,0 +1,72 @@
+cache_dir: cache/3et_plus
+data_dir: data/3et_plus
+device: auto
+device_used: cuda
+git_commit: dd6af72
+model:
+  n_bins: 3
+  type: cnn_gru
+  width_mult: 1.0
+n_params: 13985762
+name: ann_baseline_s1
+seed: 1
+split:
+  n_test_subjects: 3
+  n_val_subjects: 2
+  seed: 0
+splits:
+  heldout:
+  - '11_1'
+  - '11_2'
+  - '11_4'
+  - '3_2'
+  - '8_1'
+  - '8_4'
+  - '8_5'
+  train:
+  - '10_1'
+  - '10_3'
+  - '12_1'
+  - '12_2'
+  - '12_3'
+  - '12_5'
+  - '13_1'
+  - '1_2'
+  - '1_3'
+  - '1_4'
+  - '1_5'
+  - '1_6'
+  - '2_1'
+  - '2_3'
+  - '2_4'
+  - '2_5'
+  - '4_1'
+  - '4_3'
+  - '4_4'
+  - '4_5'
+  - '7_1'
+  - '7_2'
+  - '7_3'
+  - '7_4'
+  - '9_1'
+  - '9_2'
+  - '9_3'
+  - '9_4'
+  - '9_5'
+  val:
+  - '5_1'
+  - '6_2'
+  - '6_3'
+  - '6_5'
+train:
+  batch_size: 20
+  epochs: 20
+  grad_clip: 0.0
+  lr: 0.001
+  max_minutes: 0
+  max_recordings: 0
+  max_train_seqs: 0
+  num_workers: 3
+  seq_len: 30
+  stride: 15
+  val_interval: 1

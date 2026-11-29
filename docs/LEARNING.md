@@ -130,3 +130,32 @@ best epoch on validation is itself a mild selection effect — it is why final n
 2. *Why report results on held-out subjects instead of the best validation score?* The best epoch is chosen using the
    validation score, so that score is optimistically biased.
 3. *What limits both models here?* Few subjects (overfitting), no augmentation, and large between-subject variance.
+
+## Part 5 — Efficiency, seeds and ablations (v0.3.0)
+
+**Three seeds.** Retraining with different seeds moves the held-out error by ±0.3–0.5 px, comparable to the ANN–SNN gap
+we want to measure. So the main comparison uses 3 seeds per architecture: ANN 8.50 ± 0.47 px, SNN 9.08 ± 0.31 px
+(held-out, frame-pooled). Averaged over seeds per recording, the SNN is worse on **all 7 held-out recordings** (mean
+difference 0.60 px, 95 % bootstrap interval over recordings [0.38, 0.82] px) — but the recordings come from only 3 subjects.
+
+**Operations.** Per 10 ms prediction the CNN-GRU does 195 M multiply-accumulates. The SNN does ~1.7 M synaptic
+operations (accumulates triggered by spikes; mean spike rate ≈ 7 % of neuron-steps) plus 170 k neuron updates —
+about 100× fewer arithmetic operations and 20× fewer parameters.
+
+**Energy (an estimate!).** Multiplying op counts by Horowitz's (ISSCC 2014, 45 nm) per-operation energies gives
+~897 µJ vs ~2.3 µJ per prediction. This ignores memory traffic (usually dominant) and assumes hardware that skips
+silent neurons, so treat it as an upper bound on the benefit, not a measurement.
+
+**Latency.** On one CPU thread our dense PyTorch SNN takes ~4.5 ms/step vs ~8.1 ms for the ANN: it does not exploit
+sparsity in software, so the speed-up is far smaller than the op-count ratio.
+
+**Ablations.** Bin width (1–10 bins per step), sequence length (10/30/60) and width (0.5×/1×/2×) all land within about
+0.1–1 px on validation, and mostly inside the three-seed spread of the base model; only the shortest sequence (10 steps)
+and the narrowest network look worse. The recurrent variant gave no gain (9.26 px held-out).
+
+### Interview questions
+1. *Why is "100× fewer operations" not the same as "100× less energy" in practice?* Memory access dominates energy,
+   a CPU/GPU running a dense simulation does not skip zeros, and spikes only pay off on event-driven hardware.
+2. *How do you know your SNN-vs-ANN difference is real?* Three seeds each, paired comparison per recording with
+   bootstrap interval — but with only 3 held-out subjects the interval understates the true uncertainty.
+3. *What does a synaptic operation count?* One accumulate per spike per outgoing connection (first layer: per event).
