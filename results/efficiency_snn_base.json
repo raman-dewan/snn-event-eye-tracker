@@ -1,0 +1,23 @@
+{
+  "run": "snn_base",
+  "params": 679703,
+  "n_bins": 5,
+  "sops_conv1": 550477.7166666667,
+  "sops_conv2": 510411.2166666667,
+  "sops_conv3": 296617.2,
+  "sops_fc1": 316761.4,
+  "sops_rec": 0.0,
+  "sops_fc2": 79.75520833333333,
+  "total_sops": 1674347.2885416667,
+  "rate_lif1": 0.07450228949652778,
+  "rate_lif2": 0.04360078125,
+  "rate_lif3": 0.09666790771484375,
+  "rate_lif4": 0.06230875651041667,
+  "neuron_updates": 170240.0,
+  "spikes_per_step": 11759.633333333333,
+  "mean_rate": 0.06907679354636591,
+  "energy_uj_estimate": 2.2900165596875004,
+  "latency_ms_median": 4.415714472997934,
+  "latency_ms_p95": 4.989892587764189,
+  "threads": 1.0
+}
