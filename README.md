@@ -198,11 +198,6 @@ docs/LEARNING.md      plain-language explanations and interview questions
 * No ANN-to-SNN conversion, no NIR export (stretch goal not attempted), no data augmentation, no tuning of the SNN beyond the ablations above.
 * Windows are anchored on the recording's global 10 ms grid; the official code anchors sub-windows on the first event of each slice (a sub-10 ms shift).
 
-## AI assistance
-
-This project was developed with help from Claude (Anthropic) acting as a coding agent under my direction. All numbers in this README were produced by the code in
-this repository (see `results/`); the figures were inspected by hand and the voxel grid was compared against the official implementation.
-
 ## License and author
 
 Code: MIT. Dataset: 3ET+ is distributed via Kaggle under that competition's terms and is not included. Author: Ramandeep Dewan.
