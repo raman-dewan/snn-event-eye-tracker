@@ -1,0 +1,15 @@
+{
+  "run": "ann_baseline_s2",
+  "params": 13985762,
+  "n_bins": 3,
+  "conv1": 4147200.0,
+  "conv2": 88473600.0,
+  "conv3": 88473600.0,
+  "gru": 13946880.0,
+  "fc": 256.0,
+  "total_macs": 195041536.0,
+  "energy_uj_estimate": 897.1910656000001,
+  "latency_ms_median": 8.14458797685802,
+  "latency_ms_p95": 9.579556348035112,
+  "threads": 1.0
+}
