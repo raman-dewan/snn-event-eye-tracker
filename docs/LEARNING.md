@@ -159,3 +159,19 @@ and the narrowest network look worse. The recurrent variant gave no gain (9.26 p
 2. *How do you know your SNN-vs-ANN difference is real?* Three seeds each, paired comparison per recording with
    bootstrap interval — but with only 3 held-out subjects the interval understates the true uncertainty.
 3. *What does a synaptic operation count?* One accumulate per spike per outgoing connection (first layer: per event).
+
+## Part 6 — Wrap-up: how to talk about this project
+
+- **One-sentence summary:** a 0.7 M-parameter spiking network tracks the pupil from event data with ~0.6 px more error than a 14 M-parameter
+  CNN+GRU baseline (9.1 vs 8.5 px on held-out people) while doing ~100× fewer arithmetic operations — and both are well behind published
+  state-of-the-art results.
+- **What was done carefully:** participant-level split, preprocessing verified against the official code, seeds, bootstrap over recordings,
+  exact synaptic-operation counting, the test-label guard, and an environment rebuilt from scratch.
+- **What is honestly missing:** official leaderboard score, per-task labels, data augmentation, ANN-to-SNN conversion, NIR export, real neuromorphic hardware.
+
+### Interview questions
+1. *What would you do next to close the accuracy gap?* Augmentation (spatial shifts, event dropout), train on all 40 recordings, finer time bins with
+   streaming evaluation, and architecture changes as in the published spiking trackers; then measure the cost again.
+2. *What would convince you the energy saving is real?* Deployment on event-driven hardware (e.g. Speck/Loihi) with measured power, including memory.
+3. *What are the biggest threats to validity here?* Only 3 held-out subjects, the epoch chosen on 4 validation recordings, and an energy model
+   without memory traffic.
