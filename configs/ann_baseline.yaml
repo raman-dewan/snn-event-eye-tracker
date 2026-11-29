@@ -1,0 +1,6 @@
+# Official-baseline-style CNN+GRU on a 3-bin voxel grid (hyper-parameters from the challenge's train_baseline.json)
+name: ann_baseline
+data_dir: data/3et_plus
+cache_dir: cache/3et_plus
+model: {type: cnn_gru, n_bins: 3}
+train: {epochs: 20, batch_size: 20, lr: 0.001, seq_len: 30, stride: 15}
