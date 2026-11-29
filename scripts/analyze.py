@@ -80,10 +80,30 @@ def main() -> None:
             rows.append(row)
         if not rows:
             continue
+        # seed-averaged groups: same recordings, mean over the three training seeds
+        groups = {
+            "ANN CNN-GRU (mean of 3 seeds)": ["ann_baseline", "ann_baseline_s1", "ann_baseline_s2"],
+            "SNN base (mean of 3 seeds)": ["snn_base", "snn_base_s1", "snn_base_s2"],
+        }
+        for gname, members in groups.items():
+            if all(m in per for m in members):
+                avg = sum(per[m]["mean_px_all"] for m in members) / len(members)
+                per[gname] = pd.DataFrame({"mean_px_all": avg})
+                lo, hi = boot_ci(avg.to_numpy())
+                seed_means = [float(per[m]["mean_px_all"].mean()) for m in members]
+                rows.append(
+                    {
+                        "run": gname,
+                        "recording_mean_px": float(avg.mean()),
+                        "recording_ci_lo": lo,
+                        "recording_ci_hi": hi,
+                        "seed_sd_of_recording_mean": float(np.std(seed_means, ddof=1)),
+                    }
+                )
         pd.DataFrame(rows).to_csv(RES / f"summary_{split}.csv", index=False)
         pair_rows = []
-        ann = [r for r in per if "ann" in r]
-        snn = [r for r in per if "snn" in r]
+        ann = [r for r in per if "ANN" in r or r.startswith("ann")]
+        snn = [r for r in per if "SNN" in r or r.startswith("snn")]
         for a in ann:
             for s in snn:
                 d = (per[a]["mean_px_all"] - per[s]["mean_px_all"]).to_numpy()
