@@ -37,6 +37,9 @@ training seeds; "~" ranges are seed-to-seed.)
 * The gap is only about 1-2 seed standard deviations and rests on **3 held-out subjects**, so treat it as suggestive.
 * **Both models are far from the state of the art** (published 3ET+ results are 1-4 px, see below). They are small, trained
   on 29 recordings with no augmentation, and evaluated on unseen people.
+* A small [C++ engine](cpp/README.md) runs the SNN without PyTorch and skips silent neurons. It is about **10x faster than PyTorch**
+  on one CPU thread and gives the same predictions (0.77 vs 7.3 ms per 10 ms step on a 2.1 GHz Xeon, a slower computer than the one used for the
+  table above; synthetic input with the event and spike rates of the real recordings).
 
 ## Dataset
 
@@ -114,7 +117,7 @@ The SNN's deficit is concentrated on **blink frames**; on moving-pupil frames th
 
 Per 10 ms prediction: ANN 195.0 M MACs; SNN 1.58-1.88 M synaptic operations (conv1 0.55 M, conv2 0.51 M, conv3 0.30 M, fc1 0.32 M) + 170 k neuron updates;
 SNN mean spike rate 5.8-7.5 %. Neuron updates are about a third of the SNN energy estimate. CPU latency of the SNN is only ~1.8x lower than the ANN's because the PyTorch SNN
-is dense and does not skip zeros - the real benefit would need event-driven hardware.
+is dense and does not skip zeros. The [C++ engine](cpp/README.md) does skip them; the full benefit would need event-driven hardware.
 
 ### Ablations (SNN, validation subjects only, one seed each, 12 epochs)
 
@@ -176,6 +179,7 @@ Every run logs its config, seed, git commit, splits and metrics to `results/runs
 ```
 src/snn_eye_tracker/  events, data (cache, splits, datasets), models, training, evaluation, metrics,
                       efficiency, synthetic data generator, config
+cpp/                  C++17 engine for the trained SNN: source, tests, tools, demo model (see cpp/README.md)
 scripts/              train, evaluate, efficiency, analyze, run_ablations, run_extra.sh, make_figures,
                       make_demo_gif, make_submission, inspect_data, download_data
 configs/              YAML configs (ann_baseline, snn_base, smoke_* for the synthetic dataset)
@@ -192,7 +196,7 @@ docs/LEARNING.md      plain-language explanations and interview questions
   produce a Kaggle file but nothing was submitted.
 * **Accuracy is poor relative to the literature** (small models, 29 training recordings, no augmentation, 10 ms prediction bins, 80x60 input).
 * **Energy is an estimate** from published per-operation figures; memory traffic and real neuromorphic hardware are not modelled. SOPs assume event-driven execution; the CPU
-  latency measured here is for dense PyTorch and does not reflect that.
+  latency in the table is for dense PyTorch and does not reflect that (the C++ engine does).
 * **Per-task breakdown not possible** (no task labels); the speed-based proxy is approximate. Blink frames are scored (official training log) and drive part of the SNN gap.
 * **SNN training can stall** at a constant prediction for an unlucky random init (~1 in 10 seeds for a tiny 0.5x-width network in a unit test; none of the 7 full-size runs here stalled), so a failed run should be retried with another seed.
 * No ANN-to-SNN conversion, no NIR export (stretch goal not attempted), no data augmentation, no tuning of the SNN beyond the ablations above.

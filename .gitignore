@@ -230,3 +230,10 @@ results/runs/smoke_*/
 results/eval_smoke_*
 results/efficiency_smoke_*
 figures/_smoke/
+
+# C++ engine
+*.evt
+!cpp/models/*.evt
+!cpp/tests/data/
+!cpp/tests/data/*.evt
+/predictions*.csv
