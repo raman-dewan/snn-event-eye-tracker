@@ -1,0 +1,35 @@
+name: C++
+
+on:
+  push:
+    branches: [main]
+    paths: ["cpp/**", ".github/workflows/cpp.yml"]
+  pull_request:
+    paths: ["cpp/**", ".github/workflows/cpp.yml"]
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: GCC, compiler: g++, options: "" }
+          - { name: Clang, compiler: clang++, options: "" }
+          - { name: GCC with sanitizers, compiler: g++, options: "-DCMAKE_BUILD_TYPE=Debug -DSNN_SANITIZE=ON" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          cmake -S cpp -B cpp/build -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} -DSNN_WERROR=ON -DSNN_NATIVE=OFF ${{ matrix.options }}
+          cmake --build cpp/build -j
+      - name: Test
+        run: ctest --test-dir cpp/build --output-on-failure
+
+  format:
+    name: clang-format
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: clang-format --dry-run --Werror $(git ls-files 'cpp/*.cpp' 'cpp/*.hpp')
